@@ -1,0 +1,28 @@
+{
+  "268a9700-ad7c-435f-aece-bb95bfd5cd88": {
+    "title": "malloc lab에서 헷갈린 포인터 연산 정리 | void*, char*, 역참조 차이",
+    "link": "https://velog.io/@orange26/malloc-lab%EC%97%90%EC%84%9C-%ED%97%B7%EA%B0%88%EB%A6%B0-%ED%8F%AC%EC%9D%B8%ED%84%B0-%EC%97%B0%EC%82%B0-%EC%A0%95%EB%A6%AC-void-char-%EC%97%AD%EC%B0%B8%EC%A1%B0-%EC%B0%A8%EC%9D%B4",
+    "tags": [
+      "CSAPP",
+      "c언어",
+      "jungle",
+      "malloclab",
+      "포인터"
+    ]
+  },
+  "134c1618-eae7-4b85-8819-6f01429a81e6": {
+    "title": "[BasicCsharp] Section11. Type Casting",
+    "link": "https://velog.io/@orange26/BasicCsharp-Section11.-Type-Casting",
+    "tags": []
+  },
+  "b19cab0c-65ab-4baa-a249-f500fb2599a0": {
+    "title": "[BasicCsharp] Section10. Interface",
+    "link": "https://velog.io/@orange26/BasicCsharp-Section10.-Interface",
+    "tags": []
+  },
+  "48f49e69-0e68-4ccd-9b8a-349ca70d34fb": {
+    "title": "[BasicCsharp] Section9. Class",
+    "link": "https://velog.io/@orange26/BasicCsharp-Section9.-Class",
+    "tags": []
+  }
+}
