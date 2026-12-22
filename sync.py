@@ -1,0 +1,145 @@
+"""Index public Velog posts without storing their bodies or descriptions."""
+from collections import defaultdict
+from hashlib import sha256
+from html import escape
+import json
+from pathlib import Path
+import re
+import time
+import unicodedata
+from urllib.parse import quote, unquote
+from urllib.request import Request, urlopen
+
+PROFILE = "https://velog.io/@orange26/posts"
+INDEX = Path("posts.json")
+TAGS = Path("tags")
+WORKFLOW = "https://github.com/HyeYeonLee0112/velog-archive/actions/workflows/sync.yml"
+
+
+def parse_page(page):
+    # Only accept public posts with both a visible card and a stable Velog ID.
+    cards = re.findall(r'<article\b.*?</article>', page, re.S)
+    links = set()
+    for card in cards:
+        match = re.search(r'href="/@orange26/([^"?#]+)"', card)
+        if match:
+            links.add(unquote(match[1]))
+    posts = {}
+    decoder = json.JSONDecoder()
+    records = re.split(r'\{id:"([0-9a-f-]{36})",title:', page)
+    for key, data in zip(records[1::2], records[2::2]):
+        fields = re.search(r',url_slug:("(?:\\.|[^"\\])*"),released_at:[^}]*?,is_private:!1,[^}]*?,tags:(?:\$R\[\d+\]=)?', data)
+        if not fields:
+            continue
+        slug = json.loads(fields[1])
+        if slug not in links:
+            continue
+        title, _ = decoder.raw_decode(data)
+        tags, _ = decoder.raw_decode(data[fields.end():])
+        if not isinstance(title, str) or not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+            raise ValueError("Unexpected metadata types.")
+        posts[key] = dict(title=title, link="https://velog.io/@orange26/" + quote(slug, safe=""), tags=tags)
+    if not posts or len(posts) != len(cards):
+        raise ValueError("Velog public card format changed. Preserving the archive.")
+    return posts
+
+
+def fetch():
+    for attempt in range(3):
+        try:
+            request = Request(PROFILE, headers={"User-Agent": "VelogArchive/1.0 (HyeYeonLee0112)"})
+            with urlopen(request, timeout=35) as response:
+                return parse_page(response.read().decode("utf-8"))
+        except (OSError, ValueError):
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
+def folder(tag):
+    value = unicodedata.normalize("NFC", tag).strip()
+    clean = re.sub(r'[^\w +#.-]', "-", value).strip(" .")[:44].rstrip(" .")
+    if not clean or clean != value or re.match(r"(?i)^(?:con|aux|nul|prn|com\d|lpt\d)(?:\.|$)", clean):
+        clean = (clean or "tag") + "-" + sha256(value.encode()).hexdigest()[:8]
+    return clean
+
+
+def md(value):
+    return re.sub(r'([\\\[\]*_\x60~|])', r'\\\1', escape(" ".join(value.split()), quote=False))
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text.rstrip() + "\n", encoding="utf-8", newline="\n")
+
+
+def render(posts):
+    groups = defaultdict(list)
+    labels = {}
+    rows = []
+    for post in posts.values():
+        row = f'- [{md(post["title"])}]({post["link"]})'
+        seen = set()
+        links = []
+        for tag in post["tags"] or ["미분류"]:
+            key = tag.casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            labels.setdefault(key, tag)
+            groups[key].append(row)
+            links.append(f'[{md(labels[key])}](tags/{quote(folder(labels[key]))}/)')
+        rows.append(row + "  ·  " + " / ".join(links))
+
+    directories = {key: folder(label) for key, label in labels.items()}
+    if len(set(d.casefold() for d in directories.values())) != len(directories):
+        raise ValueError("Conflicting tag folders")
+    nav = []
+    keep = set()
+    for key in sorted(groups):
+        label = md(labels[key])
+        directory = directories[key]
+        nav.append(f"[{label} ({len(groups[key])})](tags/{quote(directory)}/)")
+        path = TAGS / directory / "README.md"
+        keep.add(path)
+        write(path, f"# {label}\n\n[전체 글](../../README.md)\n\n" + "\n".join(groups[key]))
+    for old in TAGS.glob("*/README.md"):
+        if old not in keep and "[전체 글](../../README.md)" in old.read_text(encoding="utf-8"):
+            old.unlink()
+            if not any(old.parent.iterdir()):
+                old.parent.rmdir()
+    write(INDEX, json.dumps(posts, ensure_ascii=False, indent=2))
+    write(Path("README.md"), f"""# 이혜연의 개발 노트
+
+[벨로그에서 읽기]({PROFILE}) · 공개 글 {len(posts)}편
+
+## 태그별로 보기
+
+{"　·　".join(nav)}
+
+## 전체 글
+
+""" + "\n".join(rows) + f"""
+
+---
+
+[자동 동기화]({WORKFLOW})가 30분마다 벨로그 첫 페이지를 확인합니다.
+제목, 원문 링크, 태그만 기록하며 태그가 없는 글은 미분류에 모읍니다.
+목록에서 사라진 글의 기존 기록은 보존합니다.
+""")
+
+
+def main():
+    latest = fetch()
+    previous = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
+    # Keep historical links when posts roll off the first page.
+    posts = {**latest, **{k: v for k, v in previous.items() if k not in latest}}
+    if previous == posts:
+        print("No metadata changes.")
+        return
+    render(posts)
+    print(f"Public posts checked: {len(latest)}. Archived links: {len(posts)}.")
+
+
+if __name__ == "__main__":
+    main()
