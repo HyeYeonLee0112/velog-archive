@@ -1,7 +1,5 @@
 name: Velog index
 on:
-  schedule:
-    - cron: '50 14 * * *' # 23:50 KST
   workflow_dispatch:
 
 permissions:
