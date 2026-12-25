@@ -4,7 +4,8 @@
 
 | Category | Topics | Posts |
 | :--- | :--- | ---: |
-| Programming Languages | [c언어](tags/c%EC%96%B8%EC%96%B4/) · [포인터](tags/%ED%8F%AC%EC%9D%B8%ED%84%B0/) | 1 |
+| Programming Languages | [C++](tags/C%2B%2B/) · [c언어](tags/c%EC%96%B8%EC%96%B4/) · [포인터](tags/%ED%8F%AC%EC%9D%B8%ED%84%B0/) | 2 |
 | Computer Science | [CSAPP](tags/CSAPP/) · [malloclab](tags/malloclab/) | 1 |
 | Learning | [jungle](tags/jungle/) | 1 |
+| Other | [백준](tags/%EB%B0%B1%EC%A4%80/) · [집합](tags/%EC%A7%91%ED%95%A9/) | 1 |
 | Untagged | [미분류](tags/%EB%AF%B8%EB%B6%84%EB%A5%98/) | 3 |
