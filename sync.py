@@ -16,7 +16,15 @@ TAGS = Path("tags")
 # Group links for the overview only. Original tags stay intact in posts.json.
 TOPICS = {
     "Programming Languages": {"c", "c언어", "c++", "c#", "csharp", "java", "python", "javascript", "typescript", "go", "rust", "포인터"},
-    "Computer Science": {"cs", "csapp", "malloclab", "os", "운영체제", "network", "네트워크", "자료구조", "알고리즘", "algorithm"},
+    "Computer Science": {"cs", "csapp", "malloclab", "os", "운영체제", "network", "네트워크"},
+    "Coding Test": {"코딩테스트", "코딩 테스트", "코테", "coding test", "codingtest", "백준", "boj", "baekjoon", "프로그래머스", "programmers", "리트코드", "leetcode", "swea"},
+    "Algorithms & Data Structures": {
+        "자료구조", "알고리즘", "algorithm", "algorithms", "data structures", "집합", "set", "해시", "hash",
+        "해시맵", "맵", "map", "정렬", "sort", "sorting", "dp", "동적계획법", "동적 계획법", "다이나믹 프로그래밍",
+        "bfs", "dfs", "너비 우선 탐색", "깊이 우선 탐색", "그래프", "트리", "힙", "우선순위 큐", "스택", "큐",
+        "이분 탐색", "이분탐색", "이진 탐색", "그리디", "완전탐색", "브루트포스", "백트래킹", "투 포인터", "누적 합",
+        "최단 경로", "다익스트라", "유니온 파인드", "분할 정복", "연결 리스트", "덱", "재귀", "비트마스킹",
+    },
     "Database": {"db", "database", "데이터베이스", "mysql", "sql", "redis", "postgresql"},
     "Development": {"backend", "frontend", "백엔드", "프론트엔드", "unity", "react", "spring", "서버"},
     "Tools & Infrastructure": {"git", "github", "docker", "linux", "aws", "ci/cd"},
@@ -124,7 +132,9 @@ def render(posts):
     for name in TOPICS:
         if nav[name]:
             rows.append(f"| {name} | {' · '.join(nav[name])} | {len(counts[name])} |")
-    write(Path("README.md"), "\n".join(rows))
+    overview = Path("README.md")
+    intro = overview.read_text(encoding="utf-8").partition("## Topics\n")[0] if overview.exists() else ""
+    write(overview, intro + "\n".join(rows))
 
 
 def main():
