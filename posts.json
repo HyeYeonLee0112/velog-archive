@@ -1,4 +1,12 @@
 {
+  "6c2dab2c-4840-4470-851d-a5a1e324b527": {
+    "title": "Java 입문: enum, 어노테이션, 문자열 반복",
+    "link": "https://velog.io/@orange26/%EC%98%A8%EB%B3%B4%EB%94%A9-Java-%EC%9E%85%EB%AC%B8-enum-%EC%96%B4%EB%85%B8%ED%85%8C%EC%9D%B4%EC%85%98-%EB%AC%B8%EC%9E%90%EC%97%B4-%EB%B0%98%EB%B3%B5-zoqbxixu",
+    "tags": [
+      "Java",
+      "TIL"
+    ]
+  },
   "bc4f55e5-2129-4c8a-8cd1-1b9c3c3f6293": {
     "title": "[백준 1966] 프린터 큐, 큐 & map / 시뮬레이션",
     "link": "https://velog.io/@orange26/%EB%B0%B1%EC%A4%80-1966-%ED%94%84%EB%A6%B0%ED%84%B0-%ED%81%90-%ED%81%90-map-%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98",
